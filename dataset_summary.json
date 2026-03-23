@@ -1,0 +1,41 @@
+{
+  "total_samples": 66,
+  "label_distribution": {
+    "positive": 23,
+    "negative": 23,
+    "neutral": 20
+  },
+  "category_distribution": {
+    "complaint": 11,
+    "question": 9,
+    "observation": 4,
+    "explanation": 3,
+    "clarification": 3,
+    "disappointment": 3,
+    "criticism": 3,
+    "informative": 3,
+    "helpful": 2,
+    "excitement": 2,
+    "pride": 2,
+    "sarcasm": 2,
+    "hopeful": 2,
+    "warning": 2,
+    "greeting": 2,
+    "inquiry": 1,
+    "suggestion": 1,
+    "admiration": 1,
+    "friendly": 1,
+    "mention": 1,
+    "congratulation": 1,
+    "opinion": 1,
+    "joke": 1,
+    "impressed": 1,
+    "celebration": 1,
+    "concern": 1,
+    "comparison": 1,
+    "regret": 1
+  },
+  "avg_confidence": 0.8636363636363636,
+  "balance_ratio": 0.8695652173913043,
+  "quality_score": 0.8660079051383399
+}

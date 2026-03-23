@@ -1,0 +1,35 @@
+# Dependencies
+/node_modules
+/client/node_modules
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment
+.env
+
+# Model files (quá lớn cho git)
+/model/svm_sentiment_model.pkl
+/model/phobert-finetuned/model.safetensors
+/model/phobert-finetuned/phobert-finetuned.zip
+/model/phobert-finetuned/checkpoint-*/
+/model/phobert-finetuned/bpe.codes
+
+# Data files
+/comments.csv
+/videos.csv
+/videos.txt
+/videos_api.json
+
+# Build & temp
+/client/dist
+/runs/*
+/docs/*
+*.timestamp-*
+
+# Config / secrets
+sentiment_ai.json
+ti.json

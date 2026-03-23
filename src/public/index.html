@@ -1,0 +1,2386 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TikTok Crawler Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --card: #1a1a1a;
+      --card2: #222;
+      --border: #333;
+      --border2: #404040;
+      --text: #f5f5f5;
+      --text-secondary: #d0d0d0;
+      --muted: #999;
+      --muted2: #666;
+      --accent: #fe2c55;
+      --accent-hover: #ff4068;
+      --teal: #25f4ee;
+      --teal-dim: #0a4f4d;
+      --green: #0bda50;
+      --warn: #ffcc00;
+      --red: #ff4444;
+      --r: 12px;
+      --rs: 8px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.6
+    }
+
+    a {
+      color: var(--teal);
+      text-decoration: none
+    }
+
+    a:hover {
+      text-decoration: underline
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 3px
+    }
+
+    /* Layout */
+    #app {
+      display: grid;
+      grid-template-rows: 52px 1fr;
+      height: 100vh;
+      overflow: hidden
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a0010 0%, #0d0d0d 50%, #000 100%);
+      border-bottom: 2px solid var(--border2);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 24px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4)
+    }
+
+    header .logo {
+      font-size: 22px;
+      line-height: 1
+    }
+
+    header h1 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -.4px;
+      color: var(--text)
+    }
+
+    .badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: .4px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(254,44,85,0.4)
+    }
+
+    .hdr-status {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .body {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      height: 100%;
+      overflow: hidden
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--card);
+      border-right: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      overflow-y: auto;
+      padding: 0;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.3)
+    }
+
+    .sb-section {
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .sb-section:last-child {
+      border-bottom: none
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px
+    }
+
+    .field {
+      margin-bottom: 12px
+    }
+
+    .field:last-child {
+      margin-bottom: 0
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 5px
+    }
+
+    input[type=text],
+    input[type=number],
+    select {
+      width: 100%;
+      background: #0d0d0d;
+      border: 2px solid var(--border2);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: var(--rs);
+      font-size: 13px;
+      outline: none;
+      transition: all .2s ease
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--teal);
+      background: #111;
+      box-shadow: 0 0 0 3px rgba(37, 244, 238, 0.1)
+    }
+
+    .hint {
+      font-size: 10px;
+      color: var(--muted2);
+      margin-top: 3px;
+      line-height: 1.4
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text)
+    }
+
+    .toggle input[type=checkbox] {
+      width: auto;
+      accent-color: var(--teal);
+      cursor: pointer
+    }
+
+    .sb-actions {
+      padding: 12px 14px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border: none;
+      border-radius: var(--rs);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s ease;
+      white-space: nowrap;
+      text-transform: none
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 10px
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #c0162e);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(254, 44, 85, 0.3)
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(254, 44, 85, 0.4)
+    }
+
+    .btn-primary:disabled {
+      opacity: .4;
+      cursor: not-allowed
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #b00, var(--red));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(255, 68, 68, 0.3)
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(255, 68, 68, 0.4)
+    }
+
+    .btn-sm {
+      background: var(--card2);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      padding: 5px 11px;
+      font-size: 11px;
+      border-radius: 6px
+    }
+
+    .btn-sm:hover {
+      background: var(--border2)
+    }
+
+    /* Status */
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted2);
+      margin-right: 5px;
+      flex-shrink: 0;
+      vertical-align: middle
+    }
+
+    .dot.running {
+      background: var(--green);
+      animation: pulse 1.2s ease-in-out infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .2
+      }
+    }
+
+    /* Main */
+    .main {
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2)
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 7px
+    }
+
+    .stat {
+      background: var(--card2);
+      border: 2px solid var(--border2);
+      border-radius: var(--rs);
+      padding: 14px 10px;
+      text-align: center;
+      transition: all .2s ease
+    }
+
+    .stat:hover {
+      border-color: var(--teal);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37, 244, 238, 0.2)
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--teal);
+      letter-spacing: -.7px;
+      line-height: 1.2
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: .5px
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 2px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 13px
+    }
+
+    .tab {
+      padding: 10px 18px;
+      border-radius: var(--rs) var(--rs) 0 0;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      transition: all .2s ease
+    }
+
+    .tab:hover:not(.active) {
+      color: var(--text);
+      background: var(--card2)
+    }
+
+    .tab.active {
+      background: var(--card);
+      border-color: var(--border2) var(--border2) var(--card);
+      color: var(--text);
+      font-weight: 700;
+      margin-bottom: -2px;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.2)
+    }
+
+    .section {
+      display: none
+    }
+
+    .section.active {
+      display: block
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px
+    }
+
+    .toolbar-l,
+    .toolbar-r {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px
+    }
+
+    thead th {
+      background: #0d0d0d;
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 3px solid var(--border2);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      letter-spacing: .6px
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border)
+    }
+
+    tbody tr:hover {
+      background: var(--card2)
+    }
+
+    td {
+      padding: 10px 14px;
+      vertical-align: middle
+    }
+
+    td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--teal)
+    }
+
+    td.muted {
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    .desc-cell {
+      max-width: 250px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .vid-id {
+      font-family: monospace;
+      font-size: 10px
+    }
+
+    .er-cell {
+      text-align: right;
+      color: var(--warn);
+      font-variant-numeric: tabular-nums
+    }
+
+    .cmt-btn {
+      background: none;
+      border: 1px solid var(--teal-dim);
+      color: var(--teal);
+      padding: 3px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: .12s
+    }
+
+    .cmt-btn:hover {
+      background: var(--teal);
+      color: #000
+    }
+
+    /* Empty */
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--muted)
+    }
+
+    .empty-state .icon {
+      font-size: 34px;
+      margin-bottom: 10px
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      line-height: 1.7
+    }
+
+    /* Log */
+    #log {
+      background: #060606;
+      border: 2px solid var(--border2);
+      border-radius: var(--rs);
+      padding: 14px 16px;
+      font-family: 'Consolas', 'SF Mono', 'Monaco', 'Courier New', monospace;
+      font-size: 12px;
+      height: 480px;
+      overflow-y: auto;
+      line-height: 2;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.4)
+    }
+
+    #log .log-info {
+      color: #7ec8e3
+    }
+
+    #log .log-success {
+      color: var(--green)
+    }
+
+    #log .log-warn {
+      color: var(--warn)
+    }
+
+    #log .log-error {
+      color: var(--red)
+    }
+
+    #log .log-done {
+      color: var(--accent);
+      font-weight: 700
+    }
+
+    #log .log-log {
+      color: #bbb
+    }
+
+    #log .log-time {
+      color: var(--muted2);
+      margin-right: 6px;
+      user-select: none
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200
+    }
+
+    .modal-backdrop.open {
+      display: flex
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      width: min(660px, 96vw);
+      max-height: 84vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .7)
+    }
+
+    .modal-head {
+      padding: 13px 17px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-shrink: 0
+    }
+
+    .modal-search {
+      padding: 9px 17px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0
+    }
+
+    .modal-search input {
+      background: #0a0a0a;
+      font-size: 12px
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      padding: 4px 17px 14px;
+      flex: 1
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 19px;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 4px;
+      line-height: 1
+    }
+
+    .close-btn:hover {
+      background: var(--border2);
+      color: var(--text)
+    }
+
+    .cmt-item {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .cmt-item:last-child {
+      border-bottom: none
+    }
+
+    .cmt-nick {
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--teal)
+    }
+
+    .cmt-text {
+      font-size: 12px;
+      margin-top: 3px;
+      line-height: 1.55;
+      word-break: break-word
+    }
+
+    .cmt-meta {
+      font-size: 10px;
+      color: var(--muted2);
+      margin-top: 4px
+    }
+
+    /* Analysis */
+    .an-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px
+    }
+
+    @media(max-width:900px) {
+      .an-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 260px
+    }
+
+    .chart-wrap.tall {
+      height: 340px
+    }
+
+    .an-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px
+    }
+
+    .an-table th {
+      background: #0d0d0d;
+      padding: 7px 9px;
+      text-align: left;
+      border-bottom: 2px solid var(--border2);
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap
+    }
+
+    .an-table td {
+      padding: 6px 9px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .an-table tr:hover td {
+      background: var(--card2)
+    }
+
+    .an-table td.r {
+      text-align: right;
+      font-variant-numeric: tabular-nums
+    }
+
+    .corr-cell {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      padding: 4px 2px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700
+    }
+
+    .metric-tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap
+    }
+
+    .metric-tab {
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--muted);
+      transition: .12s
+    }
+
+    .metric-tab:hover:not(.active) {
+      background: var(--card2);
+      color: var(--text)
+    }
+
+    .metric-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent)
+    }
+
+    .kw-pill {
+      display: inline-block;
+      background: var(--card2);
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 11px;
+      margin: 2px;
+      color: var(--teal)
+    }
+
+    .kw-pill.pos {
+      background: rgba(11, 218, 80, .08);
+      border-color: rgba(11, 218, 80, .3);
+      color: #0bda50
+    }
+
+    .kw-pill.neg {
+      background: rgba(255, 68, 68, .08);
+      border-color: rgba(255, 68, 68, .3);
+      color: #ff4444
+    }
+
+    .senti-bar {
+      height: 10px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--card2);
+      display: flex;
+      margin: 4px 0 2px
+    }
+
+    .senti-bar .seg {
+      height: 100%;
+      transition: .6s
+    }
+
+    .senti-score {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      font-size: 15px;
+      font-weight: 800;
+      border: 3px solid
+    }
+
+    .senti-score.pos {
+      border-color: #0bda50;
+      color: #0bda50
+    }
+
+    .senti-score.neg {
+      border-color: #ff4444;
+      color: #ff4444
+    }
+
+    .senti-score.neu {
+      border-color: #777;
+      color: #aaa
+    }
+
+    .senti-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 9px
+    }
+
+    .senti-tab {
+      padding: 4px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--muted);
+      transition: .12s
+    }
+
+    .senti-tab:hover:not(.active) {
+      background: var(--card2);
+      color: var(--text)
+    }
+
+    .senti-tab.active-pos {
+      background: rgba(11, 218, 80, .15);
+      border-color: #0bda50;
+      color: #0bda50;
+      font-weight: 600
+    }
+
+    .senti-tab.active-neg {
+      background: rgba(255, 68, 68, .15);
+      border-color: #ff4444;
+      color: #ff4444;
+      font-weight: 600
+    }
+
+    .senti-cmt {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .senti-cmt:last-child {
+      border-bottom: none
+    }
+
+    .senti-cmt-nick {
+      font-weight: 600;
+      font-size: 11px
+    }
+
+    .senti-cmt-text {
+      font-size: 12px;
+      margin-top: 3px;
+      line-height: 1.5;
+      word-break: break-word
+    }
+
+    .senti-cmt-meta {
+      font-size: 10px;
+      color: var(--muted2);
+      margin-top: 3px
+    }
+
+    .senti-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 6px
+    }
+
+    @media(max-width:768px) {
+      .body {
+        grid-template-columns: 1fr
+      }
+
+      .sidebar {
+        max-height: 280px;
+        border-right: none;
+        border-bottom: 1px solid var(--border)
+      }
+    }
+
+    .vs-engine-btn.active {
+      background: var(--teal-dim);
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    /* ── Video Sentiment Modal content ────────────────────────── */
+    .vs-modal { width: min(800px, 97vw) }
+    .vs-stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 14px }
+    .vs-stat { background: var(--card2); border: 1px solid var(--border); border-radius: var(--rs); padding: 10px; text-align: center }
+    .vs-stat-val { font-size: 18px; font-weight: 800; letter-spacing: -.5px }
+    .vs-stat-label { font-size: 10px; color: var(--muted); margin-top: 3px }
+    .vs-dist-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 4px }
+    .vs-dist-count { font-weight: 700 }
+    .vs-dist-bar { height: 6px; border-radius: 3px; background: var(--card); overflow: hidden; margin-bottom: 8px }
+    .vs-cmt { padding: 8px 0; border-bottom: 1px solid var(--border) }
+    .vs-cmt:last-child { border-bottom: none }
+    .vs-cmt-nick { font-weight: 600; font-size: 11px }
+    .vs-cmt-text { font-size: 12px; margin-top: 3px; line-height: 1.5; word-break: break-word }
+    .vs-cmt-meta { font-size: 10px; color: var(--muted2); margin-top: 3px }
+    .vs-tabs { display: flex; gap: 4px; margin-bottom: 9px }
+    .vs-tab { padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 11px; border: 1px solid var(--border2); background: transparent; color: var(--muted); transition: .12s }
+    .vs-tab:hover:not(.ap):not(.an):not(.aa) { background: var(--card2); color: var(--text) }
+    .vs-tab.ap { background: rgba(11,218,80,.15); border-color: #0bda50; color: #0bda50; font-weight: 600 }
+    .vs-tab.an { background: rgba(255,68,68,.15); border-color: #ff4444; color: #ff4444; font-weight: 600 }
+    .vs-tab.aa { background: rgba(37,244,238,.1); border-color: var(--teal); color: var(--teal); font-weight: 600 }
+    .score-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700 }
+    .score-pill.pos { background: rgba(11,218,80,.15); color: #0bda50 }
+    .score-pill.neg { background: rgba(255,68,68,.15); color: #ff4444 }
+    .score-pill.neu { background: rgba(119,119,119,.15); color: #aaa }
+    .vs-model-selector { display: none; margin-left: 6px }
+    .vs-model-selector.show { display: inline-block }
+    .vs-model-selector select { background: #0d0d0d; border: 1px solid var(--border2); color: var(--text); padding: 3px 8px; border-radius: 6px; font-size: 10px; cursor: pointer; outline: none }
+    .vs-model-selector select:hover { border-color: var(--teal) }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+
+    <!-- HEADER -->
+    <header>
+      <span class="logo">&#127925;</span>
+      <h1>TikTok Crawler Dashboard</h1>
+      <span class="badge">Playwright</span>
+      <a href="/analyze.html" title="Phân tích video chi tiết với AI" style="
+        margin-left:12px;background:linear-gradient(135deg,#a855f7,#6d28d9);
+        color:#fff;border:none;padding:6px 14px;border-radius:7px;
+        font-size:12px;font-weight:700;text-decoration:none;
+        display:inline-flex;align-items:center;gap:6px;
+        box-shadow:0 3px 10px rgba(168,85,247,.35);transition:all .2s;
+        white-space:nowrap;" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform=''">
+        🔬 Phân tích Video
+      </a>
+      <div class="hdr-status">
+        <span class="dot" id="status-dot"></span>
+        <span id="status-text">Sẵn sàng</span>
+        <span id="status-sub"
+          style="color:var(--muted2);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      </div>
+    </header>
+
+    <!-- BODY -->
+    <div class="body">
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+
+        <div class="sb-section">
+          <div class="section-title">&#9881;&#65039; Cấu hình video</div>
+          <div class="field">
+            <label>URL Profile TikTok</label>
+            <input id="cfg-profile" type="text" value="https://www.tiktok.com/@travinhuniversity"
+              placeholder="https://www.tiktok.com/@username" />
+          </div>
+          <div class="field">
+            <label>Số trang tối đa</label>
+            <input id="cfg-maxPages" type="number" value="20" min="1" max="100" />
+          </div>
+          <div class="field">
+            <label>Thời gian chờ cuộn (ms)</label>
+            <input id="cfg-scrollDelay" type="number" value="2000" min="500" step="500" />
+          </div>
+        </div>
+
+        <div class="sb-section">
+          <div class="section-title">&#128172; Comments</div>
+          <div class="field">
+            <label class="toggle">
+              <input id="cfg-fetchComments" type="checkbox" checked onchange="toggleCommentFields()" /> Lấy bình luận
+            </label>
+          </div>
+          <div id="comment-fields">
+            <div class="field">
+              <label>Số video lấy bình luận (0 = tất cả)</label>
+              <input id="cfg-commentCount" type="number" value="0" min="0" />
+              <div class="hint">0 = lấy tất cả video.</div>
+            </div>
+            <div class="field">
+              <label>Số trang tối đa / video (0 = hết)</label>
+              <input id="cfg-maxCommentPages" type="number" value="0" min="0" />
+              <div class="hint">~20 cmt/trang. 0 = cuộn đến hết.</div>
+            </div>
+            <div class="field">
+              <label>Luồng song song (1–8)</label>
+              <input id="cfg-commentConcurrency" type="number" value="3" min="1" max="8" />
+              <div class="hint">Khuyến nghị 3–5. Nhiều hơn tốn RAM hơn.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sb-section">
+          <div class="section-title">&#128187; Browser</div>
+          <div class="field">
+            <label class="toggle">
+              <input id="cfg-headless" type="checkbox" /> Headless (ẩn cửa sổ trình duyệt)
+            </label>
+          </div>
+        </div>
+
+        <div style="flex:1"></div>
+
+        <div class="sb-actions">
+          <button class="btn btn-primary btn-full" id="btn-start" onclick="startCrawl()">&#9654; Bắt đầu Crawl</button>
+          <button class="btn btn-danger btn-full" id="btn-stop" onclick="stopCrawl()" style="display:none">&#9209; Dừng
+            Crawl</button>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <main class="main">
+
+        <div class="card" id="stats-card" style="display:none">
+          <div class="card-title">&#128202; Thống kê tổng hợp</div>
+          <div class="stats-grid" id="stats-grid"></div>
+        </div>
+
+        <div>
+          <div class="tabs">
+            <button class="tab active" onclick="switchTab('results')">&#128203; Danh sách video</button>
+            <button class="tab" onclick="switchTab('log')">&#128187; Log thời gian thực</button>
+            <button class="tab" onclick="switchTab('analysis')">&#128202; Phân tích</button>
+          </div>
+
+          <!-- Tab: Video -->
+          <div class="section active" id="section-results">
+            <div class="card">
+              <div class="toolbar">
+                <div class="toolbar-l">
+                  <input id="search" type="text" placeholder="Tìm kiếm mô tả..." style="width:190px"
+                    oninput="renderTable()" />
+                  <select id="sort-by" onchange="renderTable()" style="width:145px">
+                    <option value="">— Sắp xếp —</option>
+                    <option value="views">&#128065; Xem nhiều nhất</option>
+                    <option value="likes">&#10084;&#65039; Thích nhiều nhất</option>
+                    <option value="comments">&#128172; Bình luận nhiều nhất</option>
+                    <option value="shares">&#128279; Chia sẻ nhiều nhất</option>
+                    <option value="collects">&#128204; Lưu nhiều nhất</option>
+                    <option value="createTime">&#128197; Mới nhất</option>
+                  </select>
+                </div>
+                <div class="toolbar-r">
+                  <button class="btn btn-sm" onclick="loadData()">&#128260; Tải lại</button>
+                  <button class="btn btn-sm" onclick="location='/download/videos'">&#11015; Videos CSV</button>
+                  <button class="btn btn-sm" onclick="location='/download/comments'">&#11015; Comments CSV</button>
+                </div>
+              </div>
+
+              <div id="table-empty" class="empty-state">
+                <div class="icon">&#127916;</div>
+                <p>Chưa có dữ liệu.<br />Nhấn <b>Bắt đầu Crawl</b> để lấy.</p>
+              </div>
+              <div id="table-wrap" style="display:none">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th style="width:34px">#</th>
+                        <th>Video ID</th>
+                        <th>Mô tả</th>
+                        <th>&#128065; Xem</th>
+                        <th>&#10084; Thích</th>
+                        <th>&#128172; Cmt</th>
+                        <th>&#128279; Chia sẻ</th>
+                        <th>&#128204; Lưu</th>
+                        <th>Tương tác</th>
+                        <th>Ngày</th>
+                        <th>Bình luận</th>
+                      </tr>
+                    </thead>
+                    <tbody id="video-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: Log -->
+          <div class="section" id="section-log">
+            <div class="card">
+              <div class="toolbar" style="margin-bottom:10px">
+                <span class="card-title" style="margin:0">&#128187; Log thời gian thực</span>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <label class="toggle" style="font-size:11px;color:var(--muted)">
+                    <input type="checkbox" id="log-autoscroll" checked style="width:auto;accent-color:var(--teal)" /> Tự
+                    cuộn
+                  </label>
+                  <button class="btn btn-sm" onclick="document.getElementById('log').innerHTML=''">Xoá log</button>
+                </div>
+              </div>
+              <div id="log"></div>
+            </div>
+          </div>
+
+          <!-- Tab: Phan tich -->
+          <div class="section" id="section-analysis">
+            <div class="card" style="margin-bottom:11px">
+              <div class="toolbar" style="margin-bottom:10px">
+                <span class="card-title" style="margin:0">&#127942; Top 10 Video nổi bật</span>
+                <div class="metric-tabs">
+                  <button class="metric-tab active" onclick="switchTopMetric('views',this)">&#128065; Views</button>
+                  <button class="metric-tab" onclick="switchTopMetric('likes',this)">&#10084; Likes</button>
+                  <button class="metric-tab" onclick="switchTopMetric('shares',this)">&#128279; Shares</button>
+                  <button class="metric-tab" onclick="switchTopMetric('engagement_rate',this)">&#128200;
+                    Engagement</button>
+                </div>
+              </div>
+              <div class="chart-wrap tall"><canvas id="chart-top"></canvas></div>
+            </div>
+
+            <div class="card" style="margin-bottom:11px">
+              <div class="card-title">&#128172; Top 25 Từ khoá Bình luận</div>
+              <div class="chart-wrap tall"><canvas id="chart-keywords"></canvas></div>
+            </div>
+
+            <!-- SENTIMENT ANALYSIS CARD (Rule-based JS) -->
+            <div class="card" style="margin-bottom:11px" id="card-sentiment">
+              <div class="card-title">&#128526; Phân tích sắc thái bình luận (Rule-based JS)</div>
+              <div id="an-sentiment">
+                <div class="empty-state" style="padding:16px">
+                  <p>&#128340; Đang tải dữ liệu...</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- PYTHON SENTIMENT CARD -->
+            <div class="card" style="margin-bottom:11px" id="card-sentiment-py">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+                <div style="flex:1;min-width:250px">
+                  <div class="card-title" style="margin:0">&#128013; Phân tích sắc thái Python (AI Models)</div>
+                  <div id="engine-description" style="font-size:10px;color:var(--muted);margin-top:2px">
+                    <b>PhoBERT:</b> Transformer model, hiểu context tốt, chậm (~100ms) • <b>SVM:</b> Nhanh (~10ms), train từ dataset TVU, TF-IDF char n-gram
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <select id="sentiment-engine-select" onchange="updateEngineDescription()" style="background:var(--card2);color:var(--text);border:1px solid var(--border2);padding:4px 8px;border-radius:6px;font-size:13px;cursor:pointer">
+                    <option value="phobert">🤖 PhoBERT (Transformer)</option>
+                    <option value="svm">⚡ SVM (Fast)</option>
+                  </select>
+                  <button class="btn btn-sm" id="btn-py-run" onclick="runPythonSentiment()">&#9654; Chạy phân tích</button>
+                </div>
+              </div>
+              <div id="an-sentiment-py">
+                <div class="empty-state" style="padding:20px">
+                  <div class="icon">&#128013;</div>
+                  <p>Nhấn <b>Chạy phân tích Python</b> để phân tích sắc thái bằng thư viện underthesea.<br/>
+                    <span style="font-size:11px;color:var(--muted2)">Yêu cầu môi trường conda <code style="background:#222;padding:1px 5px;border-radius:3px">sentiment</code> đã được cài đặt.</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- ENSEMBLE + TREND CARD (Phase 1 MVP) -->
+            <div class="card" style="margin-bottom:11px" id="card-ensemble">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+                <div>
+                  <div class="card-title" style="margin:0">&#127775; Ensemble Sentiment + Xu hướng Khai thác</div>
+                  <div style="font-size:10px;color:var(--muted);margin-top:2px">
+                    Hybrid: <b>Rule JS 40%</b> + <b>KNN Engagement 40%</b> | Phân loại trend Evergreen / Viral / Risk / Niche
+                  </div>
+                </div>
+                <button class="btn btn-sm" id="btn-ensemble-run" onclick="runEnsemble()">&#9654; Chạy Ensemble</button>
+              </div>
+
+              <!-- Progress -->
+              <div id="ensemble-progress" style="display:none;margin-bottom:10px">
+                <div style="font-size:11px;color:var(--muted);margin-bottom:4px" id="ensemble-progress-label">Đang chạy KNN...</div>
+                <div style="height:6px;background:var(--card2);border-radius:4px;overflow:hidden">
+                  <div id="ensemble-progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#fe2c55,#ff6b35);border-radius:4px;transition:.5s"></div>
+                </div>
+              </div>
+
+              <div id="an-ensemble">
+                <div class="empty-state" style="padding:20px">
+                  <div class="icon">&#127775;</div>
+                  <p>Nhấn <b>Chạy Ensemble</b> để kết hợp Rule-based JS + KNN Engagement.<br/>
+                    <span style="font-size:11px;color:var(--muted2)">Yêu cầu Python + scikit-learn (hoặc dùng heuristic fallback).</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- GEMINI AI SENTIMENT CARD -->
+            <div class="card" style="margin-bottom:11px" id="card-sentiment-ai">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:13px">
+                <div class="card-title" style="margin:0">&#129302; Phân tích sắc thái AI (Gemini)</div>
+                <span id="gemini-key-badge"
+                  style="font-size:10px;padding:2px 8px;border-radius:10px;border:1px solid var(--border2);color:var(--muted);background:var(--card2)">&#128274;
+                  Đang kiểm tra key...</span>
+              </div>
+
+              <!-- Key status hint -->
+              <div id="gemini-key-hint"
+                style="display:none;font-size:11px;color:#ffcc00;margin-bottom:10px;padding:7px 10px;background:rgba(255,204,0,.07);border:1px solid rgba(255,204,0,.2);border-radius:6px">
+                &#9888;&#65039; Chưa có API key. Mở file <code>.env</code> và điền <code>GEMINI_API_KEY=your_key</code>.
+                <a href="https://aistudio.google.com/apikey" target="_blank"
+                  style="color:#ffcc00;margin-left:4px">&#128279; Lấy key miễn phí</a>
+              </div>
+
+              <!-- Video selector -->
+              <div id="gemini-video-selector" style="margin-bottom:11px">
+                <div
+                  style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;flex-wrap:wrap;gap:6px">
+                  <span style="font-size:11px;color:var(--muted)">Chọn video để phân tích:</span>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap">
+                    <button class="btn btn-sm" onclick="selectAllVideos(true)">&#9745; Tất cả</button>
+                    <button class="btn btn-sm" onclick="selectAllVideos(false)">&#9744; Bỏ chọn</button>
+                    <button class="btn btn-sm" onclick="selectTopN(5)">Top 5 CMT</button>
+                    <button class="btn btn-sm" onclick="selectTopN(10)">Top 10 CMT</button>
+                  </div>
+                </div>
+                <div id="gemini-video-list"
+                  style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:7px;background:#0a0a0a">
+                  <div class="empty-state" style="padding:14px">
+                    <p>&#128260; Đang tải danh sách video...</p>
+                  </div>
+                </div>
+                <div style="margin-top:7px;font-size:11px;color:var(--muted)" id="gemini-sel-summary">Chưa có dữ liệu
+                </div>
+              </div>
+
+              <!-- Action buttons -->
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:4px">
+                <button class="btn btn-primary" id="btn-gemini-run" style="font-size:12px;padding:7px 16px"
+                  onclick="runGeminiAnalysis()">&#9654; Chạy phân tích AI</button>
+                <button class="btn btn-sm" id="btn-gemini-clear" onclick="clearGeminiCache()">&#128465; Xóa
+                  cache</button>
+              </div>
+
+              <!-- Progress -->
+              <div id="gemini-progress" style="display:none;margin-top:10px">
+                <div style="font-size:11px;color:var(--muted);margin-bottom:5px" id="gemini-progress-label">Đang khởi
+                  động...</div>
+                <div style="height:7px;background:var(--card2);border-radius:4px;overflow:hidden">
+                  <div id="gemini-progress-bar"
+                    style="height:100%;width:0%;background:linear-gradient(90deg,#fe2c55,#ff6b35);border-radius:4px;transition:.4s">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Result area -->
+              <div id="gemini-result" style="margin-top:13px">
+                <div class="empty-state" style="padding:20px">
+                  <div class="icon">&#129302;</div>
+                  <p>Chọn video và nhấn <b>Chạy phân tích AI</b> để bắt đầu.<br />
+                    <span style="font-size:11px;color:var(--muted2)">Kết quả sẽ được cache lại, những lần xem sau không
+                      tốn quota.</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Top commenters + Top liked comments -->
+            <div class="an-grid" style="margin-bottom:11px">
+              <div class="card">
+                <div class="card-title">&#128101; Top người bình luận nhiều nhất</div>
+                <div id="an-top-commenters">
+                  <div class="empty-state" style="padding:16px">
+                    <p>Đang chờ dữ liệu...</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">&#128293; Top bình luận được thích nhiều nhất</div>
+                <div id="an-top-liked-cmts">
+                  <div class="empty-state" style="padding:16px">
+                    <p>Đang chờ dữ liệu...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+                </div>
+          </div>
+        </main>
+    </div>
+  </div>
+
+  <!-- Modal Video Sentiment -->
+  <div class="modal-backdrop" id="vs-backdrop" onclick="if(event.target===this)closeVsModal()">
+    <div class="modal vs-modal">
+      <div class="modal-head">
+        <div>
+          <div style="font-weight:700;font-size:14px">&#128526; Phân tích sắc thái Video</div>
+          <div id="vs-subtitle" style="font-size:11px;color:var(--muted);margin-top:2px"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="display:flex;gap:4px;align-items:center">
+            <button class="btn btn-sm vs-engine-btn active" id="vs-engine-js" onclick="switchVsEngine('js',this)" style="padding:4px 9px;font-size:10px">JS Rule</button>
+            <button class="btn btn-sm vs-engine-btn" id="vs-engine-py" onclick="switchVsEngine('py',this)" style="padding:4px 9px;font-size:10px">&#128013; Python</button>
+            <div class="vs-model-selector" id="vs-model-selector">
+              <select id="vs-model-select" onchange="onVsModelChange()">
+                <option value="phobert">PhoBERT</option>
+                <option value="svm">SVM</option>
+              </select>
+            </div>
+          </div>
+          <button class="close-btn" onclick="closeVsModal()">&#x2715;</button>
+        </div>
+      </div>
+      <div class="modal-body" id="vs-body" style="padding:14px 17px">
+        <div class="empty-state"><p>&#128340; Đang tải...</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Comments -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="onBackdropClick(event)">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div style="font-weight:700;font-size:14px">&#128172; Danh sách Bình luận</div>
+          <div id="modal-subtitle" style="font-size:11px;color:var(--muted);margin-top:2px"></div>
+        </div>
+        <button class="close-btn" onclick="closeModal()">&#x2715;</button>
+      </div>
+      <div class="modal-search">
+        <input type="text" id="modal-search" placeholder="Tìm trong bình luận..." oninput="filterModal()" />
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+    let allVideos = [];
+    let eventSource = null;
+    let _modalCmts = [];
+    let _analysisLoaded = false;
+
+    // Tab
+    const TAB_NAMES = ['results', 'log', 'analysis'];
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', TAB_NAMES[i] === name));
+      TAB_NAMES.forEach(n => { const el = document.getElementById('section-' + n); if (el) el.classList.toggle('active', n === name); });
+      if (name === 'analysis') loadAnalysis();
+    }
+
+    // SSE
+    function connectSSE() {
+      if (eventSource) { eventSource.close(); eventSource = null; }
+      eventSource = new EventSource('/crawl/stream');
+      eventSource.onopen = () => { };
+      eventSource.onmessage = (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          appendLog(d);
+          if (d.type === 'done') { setStatus(false); loadData(); _analysisLoaded = false; }
+        } catch { }
+      };
+      eventSource.onerror = () => appendLog({ type: 'warn', msg: 'SSE mất kết nối, đang thử lại...', time: timeNow() });
+    }
+    function appendLog({ type, msg, time }) {
+      const log = document.getElementById('log');
+      if (log.querySelector('.placeholder')) log.innerHTML = '';
+      const line = document.createElement('div');
+      line.innerHTML = '<span class="log-time">' + escHtml(time || '') + '</span><span class="log-' + (type || 'log') + '">' + escHtml(msg || '') + '</span>';
+      log.appendChild(line);
+      if (document.getElementById('log-autoscroll')?.checked) log.scrollTop = log.scrollHeight;
+    }
+    function timeNow() { return new Date().toLocaleTimeString('vi-VN'); }
+
+    // Crawl
+    async function startCrawl() {
+      const btn = document.getElementById('btn-start');
+      btn.disabled = true; setStatus(true); connectSSE(); switchTab('log');
+      const cfg = {
+        profile: document.getElementById('cfg-profile').value.trim(),
+        maxPages: +document.getElementById('cfg-maxPages').value,
+        scrollDelay: +document.getElementById('cfg-scrollDelay').value,
+        headless: document.getElementById('cfg-headless').checked,
+        fetchComments: document.getElementById('cfg-fetchComments').checked,
+        commentCount: +document.getElementById('cfg-commentCount').value,
+        maxCommentPages: +document.getElementById('cfg-maxCommentPages').value,
+        commentConcurrency: +document.getElementById('cfg-commentConcurrency').value,
+      };
+      try {
+        const res = await fetch('/crawl/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
+        if (!res.ok) { const err = await res.json().catch(() => ({ error: 'Lỗi không xác định.' })); alert(err.error); btn.disabled = false; setStatus(false); }
+      } catch (err) { alert('Không thể kết nối server: ' + err.message); btn.disabled = false; setStatus(false); }
+    }
+    function setStatus(running) {
+      document.getElementById('status-dot').className = 'dot' + (running ? ' running' : '');
+      document.getElementById('status-text').textContent = running ? 'Đang crawl...' : 'Sẵn sàng';
+      document.getElementById('btn-start').disabled = running;
+      document.getElementById('btn-stop').style.display = running ? '' : 'none';
+    }
+    async function stopCrawl() {
+      const btn = document.getElementById('btn-stop');
+      btn.disabled = true; btn.textContent = 'Đang dừng...';
+      try { await fetch('/crawl/stop', { method: 'POST' }); }
+      catch { btn.disabled = false; btn.textContent = 'Dừng Crawl'; }
+    }
+
+    // Data
+    async function loadData() {
+      try {
+        const res = await fetch('/data'), d = await res.json();
+        allVideos = d.videos ?? [];
+        if (allVideos.length > 0) renderStats(d.total ?? {}, d.totalCommentsCrawled ?? 0, d.profile ?? '', d.crawledAt ?? '');
+        renderTable();
+      } catch (e) { console.error('loadData:', e); }
+    }
+    function renderStats(t, cmt, profile, time) {
+      document.getElementById('stats-card').style.display = '';
+      if (profile) document.getElementById('status-sub').textContent = profile + (time ? ' · ' + new Date(time).toLocaleString('vi-VN') : '');
+      const items = [
+        { label: 'Video', val: allVideos.length, icon: '&#127916;' },
+        { label: 'Lượt xem', val: t.views ?? 0, icon: '&#128065;' },
+        { label: 'Thích', val: t.likes ?? 0, icon: '&#10084;' },
+        { label: 'Bình luận', val: t.comments ?? 0, icon: '&#128172;' },
+        { label: 'Chia sẻ', val: t.shares ?? 0, icon: '&#128279;' },
+        { label: 'Lưu', val: t.collects ?? 0, icon: '&#128204;' },
+        { label: 'Bình luận đã lấy', val: cmt, icon: '&#128488;' },
+      ];
+      document.getElementById('stats-grid').innerHTML = items.map(i => '<div class="stat"><div class="stat-val">' + num(i.val) + '</div><div class="stat-label">' + i.icon + ' ' + i.label + '</div></div>').join('');
+    }
+    function renderTable() {
+      const q = (document.getElementById('search').value ?? '').toLowerCase();
+      const sortBy = document.getElementById('sort-by')?.value ?? '';
+      const tbody = document.getElementById('video-tbody');
+      const empty = document.getElementById('table-empty');
+      const wrap = document.getElementById('table-wrap');
+      let rows = q ? allVideos.filter(v => (v.desc ?? '').toLowerCase().includes(q)) : [...allVideos];
+      if (sortBy) rows.sort((a, b) => (Number(b[sortBy]) || 0) - (Number(a[sortBy]) || 0));
+      if (!rows.length) {
+        wrap.style.display = 'none'; empty.style.display = '';
+        empty.innerHTML = allVideos.length === 0
+          ? '<div class="icon">&#127916;</div><p>Chưa có dữ liệu.<br/>Nhấn <b>Bắt đầu Crawl</b> để lấy.</p>'
+          : '<div class="icon">&#128269;</div><p>Không tìm thấy video khớp.</p>';
+        return;
+      }
+      empty.style.display = 'none'; wrap.style.display = '';
+      tbody.innerHTML = rows.map((v, i) => {
+        const date = v.createTime ? new Date(v.createTime * 1000).toLocaleDateString('vi-VN') : '—';
+        const cmtCount = v.commentList?.length ?? 0;
+        const er = v.views > 0 ? (((v.likes + v.comments + v.shares) / v.views) * 100).toFixed(2) + '%' : '—';
+        const cmtBtn = cmtCount > 0 ? '<button class="cmt-btn" onclick="openModal(\'' + v.videoId + '\')">' + cmtCount + ' cmt</button>' : '<span style="color:var(--muted2);font-size:11px">—</span>';
+        return '<tr><td class="muted">' + (i + 1) + '</td><td class="vid-id"><a href="https://www.tiktok.com/@_/video/' + v.videoId + '" target="_blank">' + v.videoId.slice(-8) + '</a></td><td class="desc-cell" title="' + escHtml(v.desc) + '">' + (escHtml(v.desc) || '<span style="color:var(--muted2)">(trống)</span>') + '</td><td class="num">' + num(v.views) + '</td><td class="num">' + num(v.likes) + '</td><td class="num">' + num(v.comments) + '</td><td class="num">' + num(v.shares) + '</td><td class="num">' + num(v.collects) + '</td><td class="er-cell">' + er + '</td><td class="muted" style="white-space:nowrap">' + date + '</td><td>' + cmtBtn + '</td></tr>';
+      }).join('');
+    }
+
+    // Modal
+    function openModal(videoId) {
+      const v = allVideos.find(x => x.videoId === videoId); if (!v) return;
+      _modalCmts = v.commentList ?? [];
+      document.getElementById('modal-subtitle').textContent = videoId + ' · ' + _modalCmts.length + ' comments';
+      document.getElementById('modal-search').value = '';
+      renderModalList('');
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+    function filterModal() { renderModalList(document.getElementById('modal-search').value.toLowerCase()); }
+    function renderModalList(q) {
+      const body = document.getElementById('modal-body');
+      const list = q ? _modalCmts.filter(c => (c.text ?? '').toLowerCase().includes(q) || (c.nickname ?? '').toLowerCase().includes(q)) : _modalCmts;
+      if (!list.length) { body.innerHTML = '<div class="empty-state"><div class="icon">&#128172;</div><p>' + (q ? 'Không tìm thấy bình luận khớp.' : 'Không có bình luận nào.') + '</p></div>'; return; }
+      body.innerHTML = list.map((c, i) => '<div class="cmt-item"><div class="cmt-nick">' + (i + 1) + '. ' + escHtml(c.nickname) + '</div><div class="cmt-text">' + escHtml(c.text) + '</div><div class="cmt-meta">&#10084; ' + c.likes + (c.time ? ' · ' + new Date(c.time * 1000).toLocaleDateString('vi-VN') : '') + '</div></div>').join('');
+    }
+    function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+    function onBackdropClick(e) { if (e.target === document.getElementById('modal-backdrop')) closeModal(); }
+
+    // Helpers
+    function num(n) { return Number(n).toLocaleString('vi-VN'); }
+    function escHtml(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function toggleCommentFields() { document.getElementById('comment-fields').style.display = document.getElementById('cfg-fetchComments').checked ? '' : 'none'; }
+
+    // Analysis
+    const _charts = {};
+    function destroyChart(id) { if (_charts[id]) { _charts[id].destroy(); delete _charts[id]; } }
+    function mkChart(id, cfg) { destroyChart(id); _charts[id] = new Chart(document.getElementById(id), cfg); }
+    const GC = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#666' }, grid: { color: '#1d1d1d' } }, y: { ticks: { color: '#666' }, grid: { color: '#1d1d1d' } } } };
+
+    async function loadAnalysis() {
+      if (_analysisLoaded) return;
+      _analysisLoaded = true;
+      try {
+        const [topV, keywords, sentiment] = await Promise.all([
+          fetch('/analysis/top-videos?metric=views&limit=10').then(r => r.json()),
+          fetch('/analysis/comments/keywords?limit=25').then(r => r.json()),
+          fetch('/analysis/sentiment').then(r => r.json()),
+        ]);
+
+        window._topData = { views: topV.data ?? [] };
+        renderTopChart('views');
+        window.switchTopMetric = async (metric, btn) => {
+          document.querySelectorAll('.metric-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (!_topData[metric]) { const d = await fetch('/analysis/top-videos?metric=' + metric + '&limit=10').then(r => r.json()); _topData[metric] = d.data ?? []; }
+          renderTopChart(metric);
+        };
+
+        if (!keywords.error) {
+          const kw = keywords.topWords.slice(0, 25);
+          mkChart('chart-keywords', { type: 'bar', data: { labels: kw.map(w => w.word), datasets: [{ label: 'Tần suất', data: kw.map(w => w.count), backgroundColor: '#25f4ee', borderRadius: 3 }] }, options: { ...GC, indexAxis: 'y', scales: { y: { ticks: { color: '#ccc', font: { size: 11 } } }, x: { ticks: { color: '#666' }, grid: { color: '#1d1d1d' } } } } });
+        }
+
+        // ── Sentiment Analysis UI ─────────────────────────────────────
+        if (!sentiment.error) {
+          renderSentimentUI(sentiment);
+        }
+
+        const [topCommenters, topLiked] = await Promise.all([
+          fetch('/analysis/top-commenters?limit=15').then(r => r.json()),
+          fetch('/analysis/comments/top-liked?limit=15').then(r => r.json()),
+        ]);
+
+        // Top commenters
+        if (!topCommenters.error && topCommenters.data.length) {
+          document.getElementById('an-top-commenters').innerHTML = '<div style="overflow-x:auto"><table class="an-table"><thead><tr><th>#</th><th>Người dùng</th><th class="r">Số bình luận</th><th class="r">Tổng lượt thích</th></tr></thead><tbody>' + topCommenters.data.map((c, i) => '<tr><td class="muted">' + (i + 1) + '</td><td style="font-weight:600;color:var(--teal)">' + escHtml(c.nickname) + '</td><td class="r">' + num(c.count) + '</td><td class="r">' + num(c.totalLikes) + '</td></tr>').join('') + '</tbody></table></div>';
+        }
+
+        // Top liked comments
+        if (!topLiked.error && topLiked.data.length) {
+          document.getElementById('an-top-liked-cmts').innerHTML = '<div style="max-height:340px;overflow-y:auto">' + topLiked.data.map((c, i) => '<div class="cmt-item"><div style="display:flex;justify-content:space-between"><span class="cmt-nick">' + (i + 1) + '. ' + escHtml(c.nickname || '?') + '</span><span style="color:#ffcc00;font-size:11px;font-weight:700">&#10084; ' + num(c.likes || 0) + ' thích</span></div><div class="cmt-text">' + escHtml(c.text || '') + '</div><div class="cmt-meta" style="color:var(--muted2)">Video: ' + escHtml(c.videoDesc || c.videoId || '') + '</div></div>').join('') + '</div>';
+        }
+
+      } catch (e) { console.error('Analysis:', e); }
+    }
+
+    function renderTopChart(metric) {
+      const data = (window._topData || {})[metric] || [];
+      const labels = data.map(v => (v.desc || '').slice(0, 38) + ((v.desc || '').length > 38 ? '...' : ''));
+      mkChart('chart-top', { type: 'bar', data: { labels, datasets: [{ label: metric, data: data.map(v => v[metric]), backgroundColor: '#fe2c55', borderRadius: 4 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => num(ctx.raw) } } }, scales: { y: { ticks: { color: '#ccc', font: { size: 11 } } }, x: { ticks: { color: '#666', callback: v => num(v) }, grid: { color: '#1d1d1d' } } } } });
+    }
+
+    // ── Sentiment Analysis Renderer ────────────────────────────────
+    function renderSentimentUI(s, containerId) {
+      if (!containerId) containerId = 'an-sentiment';
+      const chartId = 'chart-sentiment-donut-' + containerId;
+      const tabPosId = 'senti-tab-pos-' + containerId;
+      const tabNegId = 'senti-tab-neg-' + containerId;
+      const cmtListId = 'senti-cmt-list-' + containerId;
+      const o = s.overview;
+      const total = o.total || 1;
+      const pPct = (o.positive / total * 100).toFixed(1);
+      const nPct = (o.negative / total * 100).toFixed(1);
+      const nuPct = (o.neutral / total * 100).toFixed(1);
+
+      const scoreClass = o.avgScore > 0.05 ? 'pos' : o.avgScore < -0.05 ? 'neg' : 'neu';
+      const scoreLabel = o.avgScore > 0.05 ? '😊 Tích cực' : o.avgScore < -0.05 ? '😔 Tiêu cực' : '😐 Trung lập';
+
+      // Sample comment renderer
+      window['_sentiData_' + containerId] = s;
+      function renderSentiCmts(type) {
+        const cmts = type === 'pos' ? s.topPositive : s.topNegative;
+        const color = type === 'pos' ? '#0bda50' : '#ff4444';
+        if (!cmts || !cmts.length) return '<div class="empty-state" style="padding:12px"><p>Không có dữ liệu</p></div>';
+        return cmts.map(c => `
+          <div class="senti-cmt">
+            <div class="senti-cmt-nick" style="color:${color}">${escHtml(c.nickname)}</div>
+            <div class="senti-cmt-text">${escHtml(c.text)}</div>
+            <div class="senti-cmt-meta">Điểm: ${c.score > 0 ? '+' : ''}${c.score} &nbsp;·&nbsp; ❤ ${c.likes || 0}</div>
+          </div>`).join('');
+      }
+
+      document.getElementById(containerId).innerHTML = `
+        <div style="display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start;margin-bottom:14px">
+          <!-- Donut chart -->
+          <div>
+            <div style="position:relative;height:180px"><canvas id="${chartId}"></canvas></div>
+            <div style="text-align:center;margin-top:8px">
+              <span class="senti-score ${scoreClass}">${o.avgScore > 0 ? '+' : ''}${o.avgScore}</span>
+              <div style="font-size:10px;color:var(--muted);margin-top:4px">${scoreLabel}</div>
+              <div style="font-size:10px;color:var(--muted2);margin-top:2px">${num(o.total)} bình luận</div>
+            </div>
+          </div>
+          <!-- Breakdown bars -->
+          <div>
+            <div style="margin-bottom:12px">
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+                <span>😊 Tích cực</span><span style="color:#0bda50;font-weight:700">${num(o.positive)} (${pPct}%)</span>
+              </div>
+              <div class="senti-bar"><div class="seg" style="width:${pPct}%;background:linear-gradient(90deg,#0bda50,#25f4ee)"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:10px;margin-bottom:3px">
+                <span>😐 Trung lập</span><span style="color:#777;font-weight:700">${num(o.neutral)} (${nuPct}%)</span>
+              </div>
+              <div class="senti-bar"><div class="seg" style="width:${nuPct}%;background:#555"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:10px;margin-bottom:3px">
+                <span>😔 Tiêu cực</span><span style="color:#ff4444;font-weight:700">${num(o.negative)} (${nPct}%)</span>
+              </div>
+              <div class="senti-bar"><div class="seg" style="width:${nPct}%;background:linear-gradient(90deg,#ff4444,#c00)"></div></div>
+            </div>
+            <!-- Keyword pills -->
+            <div style="margin-top:4px">
+              <div style="font-size:10px;color:var(--muted);margin-bottom:4px">Từ khoá tích cực phổ biến:</div>
+              <div>${(s.topPosWords || []).map(w => `<span class="kw-pill pos">${escHtml(w.word)} <span style="opacity:.6">${w.count}</span></span>`).join('')}</div>
+              <div style="font-size:10px;color:var(--muted);margin:8px 0 4px">Từ khoá tiêu cực phổ biến:</div>
+              <div>${(s.topNegWords || []).map(w => `<span class="kw-pill neg">${escHtml(w.word)} <span style="opacity:.6">${w.count}</span></span>`).join('')}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sample comments tabs -->
+        <div style="border-top:1px solid var(--border);padding-top:12px">
+          <div class="senti-tabs">
+            <button class="senti-tab active-pos" id="${tabPosId}" onclick="switchSentiTab('${containerId}','pos')">😊 Bình luận tích cực nhất (${s.topPositive.length})</button>
+            <button class="senti-tab" id="${tabNegId}" onclick="switchSentiTab('${containerId}','neg')">😔 Bình luận tiêu cực nhất (${s.topNegative.length})</button>
+          </div>
+          <div id="${cmtListId}" style="max-height:240px;overflow-y:auto">${renderSentiCmts('pos')}</div>
+        </div>
+
+        <!-- By video -->
+        ${s.byVideo && s.byVideo.length ? `
+        <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+            <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">✨ Tất cả video (${s.byVideo.length})</div>
+            <input id="bv-search-${containerId}" type="text" placeholder="Tìm video..." oninput="filterByVideo('${containerId}')" style="background:#0a0a0a;border:1px solid var(--border2);color:var(--text);padding:4px 9px;border-radius:5px;font-size:11px;outline:none;width:200px" />
+          </div>
+          <div style="overflow-x:auto;max-height:420px;overflow-y:auto"><table class="an-table" id="bv-table-${containerId}">
+            <thead style="position:sticky;top:0;z-index:1"><tr><th>#</th><th>Mô tả</th><th class="r">Bình luận</th><th class="r">Điểm TB</th><th class="r">Tích cực</th><th class="r">Tiêu cực</th><th style="text-align:center">Chi tiết</th></tr></thead>
+            <tbody id="bv-tbody-${containerId}">${s.byVideo.map((v, i) => {
+        const sc = v.avgScore;
+        const col = sc > 0.05 ? '#0bda50' : sc < -0.05 ? '#ff4444' : '#777';
+        return `<tr>
+                <td class="muted">${i + 1}</td>
+                <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">${escHtml(v.desc)}</td>
+                <td class="r">${v.count}</td>
+                <td class="r" style="font-weight:700;color:${col}">${sc > 0 ? '+' : ''}${sc}</td>
+                <td class="r" style="color:#0bda50">${v.positive}</td>
+                <td class="r" style="color:#ff4444">${v.negative}</td>
+                <td style="text-align:center"><button class="cmt-btn" onclick="openVideoSentiment('${escHtml(v.videoId)}')">&#128202; Xem</button></td>
+              </tr>`;
+      }).join('')}</tbody>
+          </table></div>
+        </div>` : ''}
+      `;
+
+      // Store byVideo data for search filter
+      window._bvData = s.byVideo || [];
+
+      // Re-initialize donut chart after DOM insert
+      requestAnimationFrame(() => {
+        mkChart(chartId, {
+          type: 'doughnut',
+          data: {
+            labels: ['Tích cực', 'Trung lập', 'Tiêu cực'],
+            datasets: [{ data: [o.positive, o.neutral, o.negative], backgroundColor: ['#0bda50', '#4a4a4a', '#ff4444'], borderWidth: 0, hoverOffset: 6 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, cutout: '68%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: '#aaa', font: { size: 10 }, boxWidth: 10, padding: 8 } },
+              tooltip: { callbacks: { label: ctx => ctx.label + ': ' + ctx.raw + ' (' + (ctx.raw / total * 100).toFixed(1) + '%)' } }
+            }
+          }
+        });
+      });
+
+      window.switchSentiTab = function (cid, type) {
+        const tPos = document.getElementById('senti-tab-pos-' + cid);
+        const tNeg = document.getElementById('senti-tab-neg-' + cid);
+        if (tPos) tPos.className = 'senti-tab' + (type === 'pos' ? ' active-pos' : '');
+        if (tNeg) tNeg.className = 'senti-tab' + (type === 'neg' ? ' active-neg' : '');
+        const listEl = document.getElementById('senti-cmt-list-' + cid);
+        const sData = window['_sentiData_' + cid];
+        if (!listEl || !sData) return;
+        const cmts = type === 'pos' ? sData.topPositive : sData.topNegative;
+        const color = type === 'pos' ? '#0bda50' : '#ff4444';
+        listEl.innerHTML = !cmts || !cmts.length
+          ? '<div class="empty-state" style="padding:12px"><p>Không có dữ liệu</p></div>'
+          : cmts.map(c => `<div class="senti-cmt"><div class="senti-cmt-nick" style="color:${color}">${escHtml(c.nickname)}</div><div class="senti-cmt-text">${escHtml(c.text)}</div><div class="senti-cmt-meta">Điểm: ${c.score > 0 ? '+' : ''}${c.score} &nbsp;·&nbsp; ❤ ${c.likes || 0}</div></div>`).join('');
+      };
+    }
+
+    // ── Per-video Sentiment Modal ──────────────────────────────────
+    function closeVsModal() { document.getElementById('vs-backdrop').classList.remove('open'); }
+
+    // Engine switcher for video sentiment modal
+    let _vsCurrentVideoId = null;
+    let _vsCurrentEngine  = 'js';
+    let _selectedPyEngine = 'phobert'; // Store selected Python engine (phobert/svm)
+    
+    function updateEngineDescription() {
+      const engine = document.getElementById('sentiment-engine-select').value;
+      const descEl = document.getElementById('engine-description');
+      _selectedPyEngine = engine; // Sync with video modal selector
+      
+      // Also sync video modal dropdown if it exists
+      const vsModelSelect = document.getElementById('vs-model-select');
+      if (vsModelSelect) vsModelSelect.value = engine;
+      
+      if (engine === 'svm') {
+        descEl.innerHTML = '<b style="color:var(--teal)">SVM (Linear):</b> Nhanh (~10ms/comment), TF-IDF char n-gram + LinearSVC, train từ dataset TVU. 3 nhãn: tích cực/trung lập/tiêu cực';
+      } else {
+        descEl.innerHTML = '<b style="color:var(--teal)">PhoBERT:</b> Transformer 135M params, hiểu context + emoji, chậm hơn (~100ms). Accuracy ~92%+ • Model size: 400 MB';
+      }
+    }
+    
+    function switchVsEngine(engine, btn) {
+      _vsCurrentEngine = engine;
+      document.querySelectorAll('.vs-engine-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      // Show/hide model selector for Python engine
+      const modelSelector = document.getElementById('vs-model-selector');
+      if (engine === 'py') {
+        modelSelector.classList.add('show');
+      } else {
+        modelSelector.classList.remove('show');
+      }
+      
+      if (_vsCurrentVideoId) openVideoSentiment(_vsCurrentVideoId);
+    }
+    
+    function onVsModelChange() {
+      const select = document.getElementById('vs-model-select');
+      _selectedPyEngine = select.value;
+      
+      // Sync with global sentiment engine selector
+      const globalSelect = document.getElementById('sentiment-engine-select');
+      if (globalSelect) globalSelect.value = select.value;
+      
+      // Update description if it exists
+      const descEl = document.getElementById('engine-description');
+      if (descEl) {
+        if (select.value === 'svm') {
+          descEl.innerHTML = '<b style="color:var(--teal)">SVM (Linear):</b> Nhanh (~10ms/comment), TF-IDF char n-gram + LinearSVC, train từ dataset TVU. 3 nhãn: tích cực/trung lập/tiêu cực';
+        } else {
+          descEl.innerHTML = '<b style="color:var(--teal)">PhoBERT:</b> Transformer 135M params, hiểu context + emoji, chậm hơn (~100ms). Accuracy ~92%+ • Model size: 400 MB';
+        }
+      }
+      
+      if (_vsCurrentVideoId && _vsCurrentEngine === 'py') {
+        openVideoSentiment(_vsCurrentVideoId); // reload with new model
+      }
+    }
+
+    // ── Python Sentiment (global) ─────────────────────────────────
+    async function runPythonSentiment() {
+      const btn = document.getElementById('btn-py-run');
+      const container = document.getElementById('an-sentiment-py');
+      const engineSelect = document.getElementById('sentiment-engine-select');
+      const engine = engineSelect.value || 'phobert';
+      const engineLabel = engine === 'svm' ? 'SVM (Linear)' : 'PhoBERT';
+      
+      // Store selected engine for video modal
+      _selectedPyEngine = engine;
+      
+      btn.disabled = true;
+      engineSelect.disabled = true;
+      btn.textContent = `⏳ Đang phân tích (${engineLabel})...`;
+      
+      const loadingMsg = engine === 'svm' 
+        ? '<div class="empty-state" style="padding:16px"><p>&#128340; Đang phân tích bằng SVM... <br><span style="font-size:11px;color:var(--muted2)">Nhanh (~10ms/comment), TF-IDF char n-gram + LinearSVC.</span></p></div>'
+        : '<div class="empty-state" style="padding:16px"><p>&#128340; Đang tải model PhoBERT... <br><span style="font-size:11px;color:var(--muted2)">Lần đầu chạy cần tải ~400 MB model, vui lòng chờ.</span></p></div>';
+      
+      container.innerHTML = loadingMsg;
+      
+      try {
+        const r = await fetch(`/analysis/sentiment-python?engine=${engine}`);
+        const data = await r.json();
+        if (data.error) {
+          container.innerHTML = '<div class="empty-state" style="padding:16px"><p>&#10060; ' + escHtml(data.error) + '</p></div>';
+        } else {
+          renderSentimentUI(data, 'an-sentiment-py');
+          const engineBadgeLabel = data.engineLabel || engineLabel;
+          const badgeIcon = engine === 'svm' ? '⚡' : '&#128013;';
+          const badgeColor = engine === 'svm' ? 'rgba(37,244,238,.12)' : 'rgba(37,244,238,.12)';
+          const badge = `<span style="display:inline-block;background:${badgeColor};border:1px solid var(--teal);color:var(--teal);font-size:10px;padding:2px 8px;border-radius:10px;margin-left:8px">${badgeIcon} ${escHtml(engineBadgeLabel)}</span>`;
+          const titleEl = document.querySelector('#card-sentiment-py .card-title');
+          if (titleEl) {
+            // Remove old badge if exists
+            const oldBadge = titleEl.querySelector('span');
+            if (oldBadge) oldBadge.remove();
+            titleEl.insertAdjacentHTML('beforeend', badge);
+          }
+        }
+      } catch (e) {
+        container.innerHTML = '<div class="empty-state" style="padding:16px"><p>&#10060; ' + escHtml(e.message) + '</p></div>';
+      } finally {
+        btn.disabled = false;
+        engineSelect.disabled = false;
+        btn.innerHTML = '&#9654; Chạy phân tích';
+      }
+    }
+
+    // ── Ensemble + KNN Trend ────────────────────────────────────────
+    const TREND_META = {
+      evergreen: { icon: '📚', color: '#4CAF50', label: 'Evergreen' },
+      viral:     { icon: '🔥', color: '#FF9800', label: 'Viral'     },
+      risk:      { icon: '⚠️', color: '#F44336', label: 'Risk'      },
+      niche:     { icon: '🔬', color: '#2196F3', label: 'Niche'     },
+      normal:    { icon: '📊', color: '#9E9E9E', label: 'Normal'    },
+    };
+
+    async function runEnsemble() {
+      const btn = document.getElementById('btn-ensemble-run');
+      const container = document.getElementById('an-ensemble');
+      const progress = document.getElementById('ensemble-progress');
+      const progressBar = document.getElementById('ensemble-progress-bar');
+      const progressLabel = document.getElementById('ensemble-progress-label');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang chạy...';
+      if (progress) progress.style.display = '';
+      if (progressBar) progressBar.style.width = '20%';
+      if (progressLabel) progressLabel.textContent = 'Đang tính Rule-based + KNN...';
+      container.innerHTML = '';
+
+      try {
+        if (progressBar) progressBar.style.width = '60%';
+        const r = await fetch('/analysis/ensemble');
+        const data = await r.json();
+        if (progressBar) progressBar.style.width = '100%';
+
+        if (data.error) {
+          container.innerHTML = `<div class="empty-state" style="padding:16px"><p>&#10060; ${escHtml(data.error)}</p></div>`;
+          return;
+        }
+
+        renderEnsembleUI(data, container);
+      } catch (e) {
+        container.innerHTML = `<div class="empty-state" style="padding:16px"><p>&#10060; ${escHtml(e.message)}</p></div>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '&#9654; Chạy Ensemble';
+        if (progress) progress.style.display = 'none';
+      }
+    }
+
+    function renderEnsembleUI(data, container) {
+      const ov = data.overview || {};
+      const total = data.total || 1;
+      const trends = data.trends || {};
+
+      // Sentiment overview
+      const sentHTML = `
+        <div class="vs-stat-row" style="grid-template-columns:repeat(auto-fill,minmax(100px,1fr));margin-bottom:12px">
+          <div class="vs-stat"><div class="vs-stat-val" style="color:var(--teal)">${total}</div><div class="vs-stat-label">📹 Video</div></div>
+          <div class="vs-stat"><div class="vs-stat-val" style="color:#0bda50">${ov.positive||0}</div><div class="vs-stat-label">😊 Positive</div></div>
+          <div class="vs-stat"><div class="vs-stat-val" style="color:#ff4444">${ov.negative||0}</div><div class="vs-stat-label">😔 Negative</div></div>
+          <div class="vs-stat"><div class="vs-stat-val" style="color:#888">${ov.neutral||0}</div><div class="vs-stat-label">😐 Neutral</div></div>
+          <div class="vs-stat"><div class="vs-stat-val" style="color:var(--warn)">${ov.agreeRate||0}%</div><div class="vs-stat-label">🤝 Agree</div></div>
+        </div>`;
+
+      // Trend summary pills
+      const trendHTML = Object.entries(trends).length
+        ? '<div style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px">' +
+          Object.entries(trends).map(([p, cnt]) => {
+            const m = TREND_META[p] || TREND_META.normal;
+            return `<span style="background:${m.color}22;border:1px solid ${m.color}55;color:${m.color};
+              border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600">
+              ${m.icon} ${m.label}: ${cnt}</span>`;
+          }).join('') + '</div>'
+        : '';
+
+      // Video table
+      const rows = (data.videos || []).map(v => {
+        const sent = v.ensembleSentiment || 'neutral';
+        const sentColor = sent === 'positive' ? '#0bda50' : sent === 'negative' ? '#ff4444' : '#888';
+        const sentIcon  = sent === 'positive' ? '😊' : sent === 'negative' ? '😔' : '😐';
+        const trend = v.trend || {};
+        const tm = TREND_META[trend.pattern] || TREND_META.normal;
+        const agreeIcon = v.agree ? '✅' : '⚠️';
+        const likeRatio = v.features ? v.features.like_ratio.toFixed(2) + '%' : '—';
+        const shareRatio = v.features ? v.features.share_ratio.toFixed(2) + '%' : '—';
+        const savedRatio = v.features ? v.features.saved_ratio.toFixed(2) + '%' : '—';
+
+        return `<tr>
+          <td style="font-size:10px;color:var(--muted);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+              title="${escHtml(v.desc)}">${escHtml(v.desc) || v.videoId}</td>
+          <td style="text-align:right">${num(v.views)}</td>
+          <td style="text-align:center;color:${sentColor};font-weight:700">${sentIcon} ${sent}</td>
+          <td style="text-align:center"><span style="background:${tm.color}22;color:${tm.color};padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;border:1px solid ${tm.color}44">${tm.icon} ${escHtml(trend.label||tm.label)}</span></td>
+          <td style="text-align:center;font-size:11px;color:var(--muted)">${likeRatio}</td>
+          <td style="text-align:center;font-size:11px;color:var(--muted)">${shareRatio}</td>
+          <td style="text-align:center;font-size:11px;color:var(--muted)">${savedRatio}</td>
+          <td style="text-align:center;font-size:11px">${agreeIcon}</td>
+          ${trend.action ? `<td style="font-size:10px;color:${tm.color};font-weight:600">${escHtml(trend.action)}</td>` : '<td>—</td>'}
+        </tr>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div style="background:rgba(37,244,238,.06);border:1px solid rgba(37,244,238,.2);border-radius:var(--rs);padding:10px 13px;margin-bottom:12px;font-size:11px;color:var(--muted)">
+          &#128200; Engine: <b style="color:var(--teal)">${escHtml(data.engineLabel||data.engine)}</b>
+        </div>
+        ${sentHTML}
+        ${trendHTML}
+        <div style="overflow-x:auto;border-radius:var(--rs);border:1px solid var(--border)">
+          <table style="width:100%;border-collapse:collapse;font-size:11px">
+            <thead>
+              <tr style="background:var(--card2);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.4px">
+                <th style="padding:7px 10px;text-align:left">Video</th>
+                <th style="padding:7px;text-align:right">Views</th>
+                <th style="padding:7px">Sentiment</th>
+                <th style="padding:7px">Trend</th>
+                <th style="padding:7px">Like%</th>
+                <th style="padding:7px">Share%</th>
+                <th style="padding:7px">Saved%</th>
+                <th style="padding:7px">Đồng thuận</th>
+                <th style="padding:7px;text-align:left">Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="ensemble-tbody">${rows}</tbody>
+          </table>
+        </div>
+        <div style="margin-top:8px;font-size:10px;color:var(--muted2)">
+          ℹ️ <b>Trend patterns:</b> 📚 Evergreen = saved cao + positive → Đầu tư mạnh &nbsp;|&nbsp;
+          🔥 Viral = share cao → Theo dõi sát &nbsp;|&nbsp; ⚠️ Risk = comment nhiều + negative → Pivot ngay &nbsp;|&nbsp; 🔬 Niche = low eng + positive → Test scale
+        </div>`;
+    }
+
+    function filterByVideo(cid) {
+      const sid = 'bv-search-' + (cid || 'an-sentiment');
+      const q = (document.getElementById(sid)?.value || '').toLowerCase();
+      const rows = document.querySelectorAll('#bv-tbody-' + (cid || 'an-sentiment') + ' tr');
+      rows.forEach(tr => {
+        const desc = tr.cells[1]?.textContent.toLowerCase() || '';
+        tr.style.display = (!q || desc.includes(q)) ? '' : 'none';
+      });
+    }
+
+    async function openVideoSentiment(videoId) {
+      _vsCurrentVideoId = videoId;
+      const backdrop = document.getElementById('vs-backdrop');
+      const body = document.getElementById('vs-body');
+      const subtitle = document.getElementById('vs-subtitle');
+      backdrop.classList.add('open');
+      subtitle.textContent = 'ID: ' + videoId;
+      body.innerHTML = '<div class="empty-state"><p>&#128340; Đang tải...</p></div>';
+
+      try {
+        const endpoint = _vsCurrentEngine === 'py'
+          ? `/analysis/sentiment-python/video/${videoId}?engine=${_selectedPyEngine}`
+          : '/analysis/sentiment/video/' + videoId;
+        const d = await fetch(endpoint).then(r => r.json());
+        if (d.error) { body.innerHTML = '<div class="empty-state"><p>&#10060; ' + escHtml(d.error) + '</p></div>'; return; }
+        subtitle.textContent = (d.desc || '').slice(0, 80) || ('ID: ' + videoId);
+        const o = d.overview;
+        const total = o.total || 1;
+        const pPct = (o.positive / total * 100).toFixed(1);
+        const nPct = (o.negative / total * 100).toFixed(1);
+        const nuPct = (o.neutral / total * 100).toFixed(1);
+        const sc = o.avgScore || 0;
+        const scClass = sc > 0.15 ? 'pos' : sc < -0.15 ? 'neg' : 'neu';
+        const scLabel = sc > 0.15 ? '😊 Tích cực' : sc < -0.15 ? '😔 Tiêu cực' : '😐 Trung lập';
+
+        // Distribution rows - handle both PhoBERT (label/percentage) and JS (range/count) formats
+        let distHTML = '';
+        if (d.distribution && d.distribution.length > 0) {
+          const isPhoBERT = d.distribution[0].hasOwnProperty('label');
+          if (isPhoBERT) {
+            // PhoBERT format: [{label: "positive", percentage: 50.0}, ...]
+            const labelMap = {positive: '😊 Tích cực', negative: '😔 Tiêu cực', neutral: '😐 Trung lập'};
+            const colorMap = {positive: '#0bda50', negative: '#ff4444', neutral: '#777'};
+            const order = ['positive', 'neutral', 'negative'];
+            distHTML = order.map(label => {
+              const item = d.distribution.find(x => x.label === label) || {label, percentage: 0};
+              const count = Math.round(item.percentage * total / 100);
+              const pct = item.percentage.toFixed(1);
+              return `<div class="vs-dist-row"><span style="color:var(--muted)">${labelMap[label]}</span><span class="vs-dist-count" style="color:${colorMap[label]}">${count} <span style="color:var(--muted2);font-weight:400">(${pct}%)</span></span></div>
+                <div class="vs-dist-bar"><div style="width:${pct}%;background:${colorMap[label]};height:100%"></div></div>`;
+            }).join('');
+          } else {
+            // JS engine format: [{range: "...", count: n}, ...]
+            const distColors = ['#c00', '#ff4444', '#555', '#0bda50', '#00b341'];
+            distHTML = d.distribution.map((b, i) => {
+              const pct = (b.count / total * 100).toFixed(1);
+              return `<div class="vs-dist-row"><span style="color:var(--muted)">${escHtml(b.range)}</span><span class="vs-dist-count" style="color:${distColors[i]}">${b.count} <span style="color:var(--muted2);font-weight:400">(${pct}%)</span></span></div>
+                <div class="vs-dist-bar"><div style="width:${pct}%;background:${distColors[i]};height:100%"></div></div>`;
+            }).join('');
+          }
+        }
+
+        // Comments renderer
+        const renderVsCmts = (cmts, color) => !cmts.length
+          ? '<div class="empty-state" style="padding:12px"><p>Không có dữ liệu</p></div>'
+          : cmts.map(c => `<div class="vs-cmt">
+              <div class="vs-cmt-nick" style="color:${color}">${escHtml(c.nickname)}</div>
+              <div class="vs-cmt-text">${escHtml(c.original || c.text)}</div>
+              <div class="vs-cmt-meta">Điểm: <b>${c.score > 0 ? '+' : ''}${c.score}</b> &nbsp;·&nbsp; ❤ ${c.likes}${c.confidence != null ? ` &nbsp;·&nbsp; conf: <b>${(c.confidence * 100).toFixed(0)}%</b>` : ''}</div>
+            </div>`).join('');
+
+        const allCmts = d.comments || [];
+        const renderAllCmts = (list) => '<div style="max-height:280px;overflow-y:auto">' +
+          list.map(c => {
+            const pc = c.label ? (c.label === 'positive' ? 'pos' : c.label === 'negative' ? 'neg' : 'neu') : (c.score > 0.15 ? 'pos' : c.score < -0.15 ? 'neg' : 'neu');
+            const labelTxt = c.label === 'positive' ? '😊' : c.label === 'negative' ? '😔' : c.label === 'neutral' ? '😐' : (c.score > 0.15 ? '😊' : c.score < -0.15 ? '😔' : '😐');
+            const confTxt = c.confidence != null ? ` &nbsp;·&nbsp; conf: <b>${(c.confidence * 100).toFixed(0)}%</b>` : '';
+            return `<div class="vs-cmt"><div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="vs-cmt-nick" style="color:var(--teal)">${escHtml(c.nickname)}</span>
+              <span class="score-pill ${pc}">${labelTxt} ${c.score > 0 ? '+' : ''}${c.score}</span></div>
+              <div class="vs-cmt-text">${escHtml(c.original || c.text)}</div>
+              <div class="vs-cmt-meta">❤ ${c.likes}${confTxt}</div></div>`;
+          }).join('') + '</div>';
+
+        body.innerHTML = `
+          <!-- Stats -->
+          <div class="vs-stat-row" style="grid-template-columns:repeat(auto-fill,minmax(90px,1fr))">
+            <div class="vs-stat"><div class="vs-stat-val" style="color:var(--teal)">${num(o.total)}</div><div class="vs-stat-label" title="${o.filtered > 0 ? `${o.filtered} bị lọc / ${o.totalInput} đầu vào` : 'Bình luận'}">📊 Phân tích</div></div>
+            <div class="vs-stat"><div class="vs-stat-val" style="color:#0bda50">${pPct}%</div><div class="vs-stat-label">😊 Tích cực</div></div>
+            <div class="vs-stat"><div class="vs-stat-val" style="color:#ff4444">${nPct}%</div><div class="vs-stat-label">😔 Tiêu cực</div></div>
+            <div class="vs-stat"><div class="vs-stat-val" style="color:${sc > 0.05 ? '#0bda50' : sc < -0.05 ? '#ff4444' : '#aaa'}">${sc > 0 ? '+' : ''}${sc}</div><div class="vs-stat-label">${scLabel}</div></div>
+            ${o.avgConfidence != null ? `<div class="vs-stat"><div class="vs-stat-val" style="color:var(--warn)">${(o.avgConfidence * 100).toFixed(0)}%</div><div class="vs-stat-label">🎯 Tin cậy</div></div>` : ''}
+          </div>
+          ${d.engine ? `<div style="margin-bottom:8px"><span style="display:inline-block;background:rgba(37,244,238,.1);border:1px solid var(--teal);color:var(--teal);font-size:10px;padding:2px 9px;border-radius:10px">⚡ ${escHtml(d.engineLabel || d.engine)}</span>${o.filtered > 0 ? `<span style="margin-left:8px;font-size:10px;color:var(--muted2)">ℹ️ Lọc ${o.filtered} không hợp lệ / ${o.totalInput} đầu vào</span>` : ''}</div>` : (o.filtered > 0 ? `<div style="font-size:10px;color:var(--muted2);margin-bottom:8px">ℹ️ Lọc ${o.filtered} bình luận không hợp lệ (tổng đầu vào: ${o.totalInput})</div>` : '')}
+          ${o.sentimentRatio != null ? `<div style="font-size:11px;color:var(--muted);margin-bottom:12px">Tỷ lệ tích cực (trong số có cảm xúc): <b style="color:#0bda50">${o.sentimentRatio}%</b></div>` : ''}
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+            <!-- Distribution -->
+            <div style="background:var(--card2);border:1px solid var(--border);border-radius:var(--rs);padding:11px">
+              <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Phân phối sắc thái</div>
+              ${distHTML}
+            </div>
+            <!-- Keywords -->
+            <div style="background:var(--card2);border:1px solid var(--border);border-radius:var(--rs);padding:11px">
+              <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Từ khoá</div>
+              <div style="font-size:10px;color:var(--muted);margin-bottom:4px">Tích cực:</div>
+              <div style="margin-bottom:8px">${(d.topPosWords || []).map(w => `<span class="kw-pill pos">${escHtml(w.word)} <span style="opacity:.6">${w.count}</span></span>`).join('') || '<span style="color:var(--muted2);font-size:11px">—</span>'}</div>
+              <div style="font-size:10px;color:var(--muted);margin-bottom:4px">Tiêu cực:</div>
+              <div>${(d.topNegWords || []).map(w => `<span class="kw-pill neg">${escHtml(w.word)} <span style="opacity:.6">${w.count}</span></span>`).join('') || '<span style="color:var(--muted2);font-size:11px">—</span>'}</div>
+            </div>
+          </div>
+
+          <!-- Comments tabs -->
+          <div style="border-top:1px solid var(--border);padding-top:12px">
+            <div class="vs-tabs">
+              <button class="vs-tab ap" id="vs-tab-pos" onclick="vsTab('pos')">😊 Tích cực nhất (${d.topPositive.length})</button>
+              <button class="vs-tab" id="vs-tab-neg" onclick="vsTab('neg')">😔 Tiêu cực nhất (${d.topNegative.length})</button>
+              <button class="vs-tab" id="vs-tab-all" onclick="vsTab('all')">📋 Tất cả (${num(allCmts.length)})</button>
+            </div>
+            <div id="vs-cmt-list" style="max-height:280px;overflow-y:auto">${renderVsCmts(d.topPositive, '#0bda50')}</div>
+          </div>`;
+
+        window._vsData = { pos: d.topPositive, neg: d.topNegative, all: allCmts };
+        window.vsTab = function(type) {
+          ['pos','neg','all'].forEach(t => {
+            const el = document.getElementById('vs-tab-' + t);
+            if (!el) return;
+            el.className = 'vs-tab' + (t === type ? (t === 'pos' ? ' ap' : t === 'neg' ? ' an' : ' aa') : '');
+          });
+          const list = window._vsData;
+          const el = document.getElementById('vs-cmt-list');
+          if (type === 'pos') el.innerHTML = renderVsCmts(list.pos, '#0bda50');
+          else if (type === 'neg') el.innerHTML = renderVsCmts(list.neg, '#ff4444');
+          else el.innerHTML = renderAllCmts(list.all);
+        };
+      } catch(e) {
+        body.innerHTML = '<div class="empty-state"><p>&#10060; Lỗi: ' + escHtml(e.message) + '</p></div>';
+      }
+    }
+
+    // ── Gemini AI Analysis ─────────────────────────────────────────
+    let _geminiVideos = [];   // cache danh sách video từ server
+
+    // Cập nhật summary text khi checkbox thay đổi
+    function updateGeminiSelSummary() {
+      const checked = document.querySelectorAll('.gemini-vid-cb:checked');
+      const total = document.querySelectorAll('.gemini-vid-cb').length;
+      const totalCmts = Array.from(checked).reduce((a, cb) => a + (+cb.dataset.count || 0), 0);
+      const el = document.getElementById('gemini-sel-summary');
+      if (el) el.textContent = `Đã chọn ${checked.length}/${total} video · ${num(totalCmts)} bình luận sẽ được phân tích`;
+    }
+
+    function selectAllVideos(checked) {
+      document.querySelectorAll('.gemini-vid-cb').forEach(cb => cb.checked = checked);
+      updateGeminiSelSummary();
+    }
+
+    function selectTopN(n) {
+      const cbs = Array.from(document.querySelectorAll('.gemini-vid-cb'));
+      cbs.forEach(cb => cb.checked = false);
+      cbs.slice(0, n).forEach(cb => cb.checked = true);
+      updateGeminiSelSummary();
+    }
+
+    async function loadGeminiVideos() {
+      try {
+        const d = await fetch('/analysis/sentiment-ai/videos').then(r => r.json());
+        _geminiVideos = d.videos || [];
+
+        // Cập nhật badge key
+        const badge = document.getElementById('gemini-key-badge');
+        const hint = document.getElementById('gemini-key-hint');
+        if (badge) {
+          if (d.hasKey) {
+            badge.textContent = '🔓 API key đã cấu hình';
+            badge.style.color = '#0bda50';
+            badge.style.borderColor = 'rgba(11,218,80,.3)';
+            badge.style.background = 'rgba(11,218,80,.07)';
+            if (hint) hint.style.display = 'none';
+          } else {
+            badge.textContent = '🔒 Chưa có API key';
+            badge.style.color = '#ffcc00';
+            badge.style.borderColor = 'rgba(255,204,0,.3)';
+            badge.style.background = 'rgba(255,204,0,.07)';
+            if (hint) hint.style.display = '';
+          }
+        }
+
+        const listEl = document.getElementById('gemini-video-list');
+        if (!listEl) return;
+        if (!_geminiVideos.length) {
+          listEl.innerHTML = '<div class="empty-state" style="padding:14px"><p>Không có video nào có bình luận.</p></div>';
+          return;
+        }
+
+        listEl.innerHTML = _geminiVideos.map((v, i) => `
+          <label style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-bottom:1px solid var(--border);cursor:pointer;transition:.12s"
+                 onmouseover="this.style.background='var(--card2)'" onmouseout="this.style.background=''"
+                 title="${escHtml(v.desc)}">
+            <input type="checkbox" class="gemini-vid-cb" data-id="${v.videoId}" data-count="${v.commentCount}"
+                   style="width:auto;accent-color:var(--accent);cursor:pointer" checked
+                   onchange="updateGeminiSelSummary()"/>
+            <div style="flex:1;overflow:hidden">
+              <div style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500">${escHtml(v.desc) || '<span style="color:var(--muted2)">(không có mô tả)</span>'}</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:1px">
+                &#128172; ${v.commentCount} bình luận &nbsp;·&nbsp; &#128065; ${num(v.views)}
+              </div>
+            </div>
+            <span style="font-size:10px;font-weight:700;color:var(--teal);flex-shrink:0">#${i + 1}</span>
+          </label>`).join('');
+
+        updateGeminiSelSummary();
+      } catch (e) {
+        console.error('loadGeminiVideos:', e);
+      }
+    }
+
+    async function runGeminiAnalysis() {
+      const checkedCbs = Array.from(document.querySelectorAll('.gemini-vid-cb:checked'));
+      const videoIds = checkedCbs.map(cb => cb.dataset.id);
+
+      if (!videoIds.length) { alert('Vui lòng chọn ít nhất 1 video!'); return; }
+
+      const btnRun = document.getElementById('btn-gemini-run');
+      const progWrap = document.getElementById('gemini-progress');
+      const progBar = document.getElementById('gemini-progress-bar');
+      const progLbl = document.getElementById('gemini-progress-label');
+      const resultEl = document.getElementById('gemini-result');
+
+      btnRun.disabled = true;
+      progWrap.style.display = '';
+      progBar.style.width = '0%';
+      progBar.style.background = 'linear-gradient(90deg,#fe2c55,#ff6b35)';
+      progLbl.textContent = 'Đang kết nối...';
+      resultEl.innerHTML = '';
+
+      try {
+        const resp = await fetch('/analysis/sentiment-ai/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ videoIds })
+        });
+
+        if (!resp.ok) {
+          const err = await resp.json().catch(() => ({ error: 'Lỗi không xác định' }));
+          progLbl.textContent = '⛔ ' + err.error;
+          progBar.style.background = '#ff4444';
+          btnRun.disabled = false;
+          return;
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '', finalData = null;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop();
+          for (const line of lines) {
+            if (!line.startsWith('data:')) continue;
+            try {
+              const d = JSON.parse(line.slice(5).trim());
+              if (d.type === 'start') {
+                progLbl.textContent = `Bắt đầu: ${d.totalVideos} video · ${num(d.totalComments)} bình luận · ${d.totalCalls} lần gọi API`;
+              } else if (d.type === 'progress') {
+                progBar.style.width = d.pct + '%';
+                progLbl.textContent = `Video ${d.video}/${d.total}: "${(d.desc || '').slice(0, 45)}..." (${d.pct}%)`;
+              } else if (d.type === 'quota') {
+                progBar.style.background = '#ff4444';
+                progBar.style.width = '100%';
+                progLbl.style.color = '#ff4444';
+                progLbl.textContent = d.msg;
+              } else if (d.type === 'warn') {
+                console.warn('[Gemini warn]', d.msg);
+                progLbl.textContent = '⚠️ ' + d.msg.slice(0, 80);
+              } else if (d.type === 'done') {
+                finalData = d;
+                progBar.style.width = '100%';
+                progLbl.style.color = '';
+                progLbl.textContent = '✅ Hoàn tất! Đã phân tích ' + num(d.total) + ' bình luận.';
+              }
+
+            } catch { }
+          }
+        }
+        if (finalData) renderGeminiResultUI(finalData);
+      } catch (e) {
+        progLbl.textContent = '⛔ Lỗi: ' + e.message;
+        progBar.style.background = '#ff4444';
+      } finally {
+        btnRun.disabled = false;
+      }
+    }
+
+
+    async function clearGeminiCache() {
+      if (!confirm('Xóa kết quả AI đã cache?')) return;
+      await fetch('/analysis/sentiment-ai/cache', { method: 'DELETE' });
+      document.getElementById('gemini-result').innerHTML = '<div class="empty-state" style="padding:16px"><p>Cache đã bị xóa.</p></div>';
+      document.getElementById('gemini-progress').style.display = 'none';
+    }
+
+    function renderGeminiResultUI(d) {
+      const o = d.overview;
+      const total = o.total || 1;
+      const pPct = (o.positive / total * 100).toFixed(1);
+      const nPct = (o.negative / total * 100).toFixed(1);
+      const nuPct = (o.neutral / total * 100).toFixed(1);
+      const scoreClass = o.avgScore > 0.05 ? 'pos' : o.avgScore < -0.05 ? 'neg' : 'neu';
+      const scoreLabel = o.avgScore > 0.05 ? '😊 Tích cực' : o.avgScore < -0.05 ? '😔 Tiêu cực' : '😐 Trung lập';
+      const analyzedStr = d.analyzedAt ? new Date(d.analyzedAt).toLocaleString('vi-VN') : '';
+
+      const cmtHtml = (cmts, color) => !cmts?.length
+        ? '<div class="empty-state" style="padding:10px"><p>Không có dữ liệu</p></div>'
+        : cmts.map(c => `
+          <div class="senti-cmt">
+            <div class="senti-cmt-nick" style="color:${color}">${escHtml(c.nickname)}</div>
+            <div class="senti-cmt-text">${escHtml(c.text)}</div>
+            <div class="senti-cmt-meta">Điểm AI: ${c.score > 0 ? '+' : ''}${c.score} &nbsp;·&nbsp; ❤ ${c.likes}</div>
+          </div>`).join('');
+
+      window._geminiData = d;
+      window.switchGemTab = (type) => {
+        document.getElementById('gem-tab-pos').className = 'senti-tab' + (type === 'pos' ? ' active-pos' : '');
+        document.getElementById('gem-tab-neg').className = 'senti-tab' + (type === 'neg' ? ' active-neg' : '');
+        document.getElementById('gem-cmt-list').innerHTML =
+          type === 'pos' ? cmtHtml(d.topPositive, '#0bda50') : cmtHtml(d.topNegative, '#ff4444');
+      };
+
+      document.getElementById('gemini-result').innerHTML = `
+        ${analyzedStr ? `<div style="font-size:10px;color:var(--muted2);margin-bottom:10px">ℹ️ Phân tích lúc: ${analyzedStr}${d.errors ? ' &nbsp;·&nbsp; ' + d.errors + ' batch lỗi' : ''}</div>` : ''}
+        <div style="display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:start;margin-bottom:14px">
+          <div>
+            <div style="position:relative;height:170px"><canvas id="chart-gemini-donut"></canvas></div>
+            <div style="text-align:center;margin-top:8px">
+              <span class="senti-score ${scoreClass}">${o.avgScore > 0 ? '+' : ''}${o.avgScore}</span>
+              <div style="font-size:10px;color:var(--muted);margin-top:4px">${scoreLabel}</div>
+              <div style="font-size:10px;color:var(--muted2);margin-top:2px">${num(o.total)} bình luận</div>
+            </div>
+          </div>
+          <div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+                <span>😊 Tích cực</span><span style="color:#0bda50;font-weight:700">${num(o.positive)} (${pPct}%)</span>
+              </div>
+              <div class="senti-bar"><div class="seg" style="width:${pPct}%;background:linear-gradient(90deg,#0bda50,#25f4ee)"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:9px;margin-bottom:3px">
+                <span>😐 Trung lập</span><span style="color:#777;font-weight:700">${num(o.neutral)} (${nuPct}%)</span>
+              </div>
+              <div class="senti-bar"><div class="seg" style="width:${nuPct}%;background:#555"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:9px;margin-bottom:3px">
+                <span>😔 Tiêu cực</span><span style="color:#ff4444;font-weight:700">${num(o.negative)} (${nPct}%)</span>
+              </div>
+              <div class="senti-bar"><div class="seg" style="width:${nPct}%;background:linear-gradient(90deg,#ff4444,#c00)"></div></div>
+            </div>
+            ${d.byVideo?.length ? `
+            <div style="margin-top:12px">
+              <div style="font-size:10px;color:var(--muted);margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:.4px">Sắc thái theo video (top ${Math.min(d.byVideo.length, 10)})</div>
+              <div style="overflow-x:auto"><table class="an-table">
+                <thead><tr><th>Mô tả</th><th class="r">CMT</th><th class="r">Điểm TB</th><th class="r">😊</th><th class="r">😔</th></tr></thead>
+                <tbody>${d.byVideo.slice(0, 10).map(v => {
+        const c = v.avgScore > 0.05 ? '#0bda50' : v.avgScore < -0.05 ? '#ff4444' : '#777';
+        return `<tr>
+                    <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">${escHtml(v.desc)}</td>
+                    <td class="r">${v.count}</td>
+                    <td class="r" style="color:${c};font-weight:700">${v.avgScore > 0 ? '+' : ''}${v.avgScore}</td>
+                    <td class="r" style="color:#0bda50">${v.positive}</td>
+                    <td class="r" style="color:#ff4444">${v.negative}</td>
+                  </tr>`}).join('')}</tbody>
+              </table></div>
+            </div>` : ''}
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:12px">
+          <div class="senti-tabs">
+            <button class="senti-tab active-pos" id="gem-tab-pos" onclick="switchGemTab('pos')">😊 Bình luận tích cực nhất (${d.topPositive?.length || 0})</button>
+            <button class="senti-tab" id="gem-tab-neg" onclick="switchGemTab('neg')">😔 Bình luận tiêu cực nhất (${d.topNegative?.length || 0})</button>
+          </div>
+          <div id="gem-cmt-list" style="max-height:260px;overflow-y:auto">${cmtHtml(d.topPositive, '#0bda50')}</div>
+        </div>
+      `;
+
+      requestAnimationFrame(() => {
+        mkChart('chart-gemini-donut', {
+          type: 'doughnut',
+          data: {
+            labels: ['Tích cực', 'Trung lập', 'Tiêu cực'],
+            datasets: [{ data: [o.positive, o.neutral, o.negative], backgroundColor: ['#0bda50', '#4a4a4a', '#ff4444'], borderWidth: 0, hoverOffset: 6 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, cutout: '68%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: '#aaa', font: { size: 10 }, boxWidth: 10, padding: 8 } },
+              tooltip: { callbacks: { label: ctx => ctx.label + ': ' + ctx.raw + ' (' + (ctx.raw / total * 100).toFixed(1) + '%)' } }
+            }
+          }
+        });
+      });
+    }
+
+    // Auto-load cached Gemini results if available
+    async function loadGeminiCache() {
+      try {
+        const d = await fetch('/analysis/sentiment-ai').then(r => r.json());
+        const keyEl = document.getElementById('gemini-api-key');
+        if (keyEl) keyEl.value = localStorage.getItem('gemini_key') || '';
+        if (d.cached) {
+          renderGeminiResultUI(d);
+          const prog = document.getElementById('gemini-progress');
+          if (prog) {
+            prog.style.display = '';
+            document.getElementById('gemini-progress-bar').style.width = '100%';
+            document.getElementById('gemini-progress-label').textContent =
+              'Kết quả cache – ' + num(d.total) + ' bình luận | ' + new Date(d.analyzedAt).toLocaleString('vi-VN');
+          }
+        }
+      } catch { }
+    }
+
+    // Init
+    toggleCommentFields();
+    loadGeminiCache();    // load kết quả cache nếu có
+    loadGeminiVideos();   // load danh sách video + kiểm tra .env key
+    connectSSE();
+    loadData();
+    setInterval(async () => {
+      try { const r = await fetch('/crawl/status'), d = await r.json(); if (!d.running) { const b = document.getElementById('btn-stop'); b.disabled = false; b.innerHTML = '&#9209; Dừng Crawl'; } setStatus(d.running); } catch { }
+    }, 4000);
+  </script>
+</body>
+
+</html>
